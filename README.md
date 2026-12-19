@@ -31,4 +31,4 @@ Only HTML, CSS and JavaScript. No frameworks, CSS kits, libraries, packages, bui
 
 ## Run
 
-Open any `index.html` in a browser, or serve the folder with any static server (for example `python3 -m http.server`).
+Open any app folder's `index.html` in a browser, or serve this folder with any static server (for example `python3 -m http.server`). The hub's folder links need a server.
