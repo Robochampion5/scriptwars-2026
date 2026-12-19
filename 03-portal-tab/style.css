@@ -1,0 +1,115 @@
+/* PortalTab: full-viewport arena with a compact HUD.
+   Active portal edges glow amber; inactive edges are solid walls. */
+:root {
+  --pt-bg: #10172a;
+  --pt-panel: #1b2540;
+  --pt-ink: #e8edf8;
+  --pt-muted: #9aa8c7;
+  --pt-wall: #46557d;
+  --pt-portal: #ffb547;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--pt-bg);
+  color: var(--pt-ink);
+  font: 14px/1.45 system-ui, sans-serif;
+}
+
+.pt-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.pt-edge {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: var(--pt-wall);
+  pointer-events: none;
+}
+
+.pt-edge-left {
+  left: 0;
+}
+
+.pt-edge-right {
+  right: 0;
+}
+
+.pt-edge[data-active="true"] {
+  background: var(--pt-portal);
+  box-shadow: 0 0 24px 8px rgb(255 181 71 / 55%);
+}
+
+.pt-hud {
+  position: fixed;
+  top: 16px;
+  left: 24px;
+  width: 232px;
+  padding: 14px 16px;
+  border: 1px solid var(--pt-wall);
+  border-radius: 8px;
+  background: var(--pt-panel);
+}
+
+.pt-hud h1 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
+.pt-hud dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  margin: 0 0 10px;
+}
+
+.pt-hud dt {
+  color: var(--pt-muted);
+}
+
+.pt-hud dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-hud output[data-status="connected"],
+.pt-hud output[data-owner="true"] {
+  color: var(--pt-portal);
+}
+
+.pt-button {
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--pt-ink);
+  color: var(--pt-bg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pt-button:focus-visible {
+  outline: 3px solid var(--pt-portal);
+  outline-offset: 2px;
+}
+
+.pt-hint {
+  margin: 10px 0 0;
+  color: var(--pt-muted);
+  font-size: 12px;
+}

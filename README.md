@@ -10,7 +10,7 @@ scriptwars-2026/
 ├── vercel.json           adds the trailing slash to folder URLs on Vercel
 ├── 01-cadence-lock/
 ├── 02-pixel-replay/
-├── 03-portal-tab/        planned, not in the repo yet
+├── 03-portal-tab/
 ├── 04-logstream-50k/
 └── 05-gatecraft/
 ```
@@ -21,7 +21,7 @@ Every app folder has the same shape: `index.html`, `style.css`, `core.js` (pure 
 |---|---|---|---|---|
 | 1 | CadenceLock | 100 | [open](https://scriptwars-2026.vercel.app/01-cadence-lock/) | [01-cadence-lock](01-cadence-lock/) |
 | 2 | PixelReplay | 100 | [open](https://scriptwars-2026.vercel.app/02-pixel-replay/) | [02-pixel-replay](02-pixel-replay/) |
-| 3 | PortalTab | 200 | in progress | |
+| 3 | PortalTab | 200 | [open](https://scriptwars-2026.vercel.app/03-portal-tab/) | [03-portal-tab](03-portal-tab/) |
 | 4 | LogStream 50K | 200 | [open](https://scriptwars-2026.vercel.app/04-logstream-50k/) | [04-logstream-50k](04-logstream-50k/) |
 | 5 | GateCraft | 400 | [open](https://scriptwars-2026.vercel.app/05-gatecraft/) | [05-gatecraft](05-gatecraft/) |
 

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PortalTab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <canvas class="pt-canvas" data-testid="pt-canvas">Ball arena: drag and release, or use the arrow keys, to launch the ball.</canvas>
+    <div class="pt-edge pt-edge-left" data-testid="pt-edge-left" data-active="false"></div>
+    <div class="pt-edge pt-edge-right" data-testid="pt-edge-right" data-active="false"></div>
+    <section class="pt-hud" data-testid="pt-hud" aria-labelledby="pt-title">
+      <h1 id="pt-title">PortalTab</h1>
+      <dl>
+        <dt>Window</dt>
+        <dd><output data-testid="pt-window-id"></output></dd>
+        <dt>Peer</dt>
+        <dd><output data-testid="pt-peer-status" data-status="searching" aria-live="polite">Searching</output></dd>
+        <dt>Ball</dt>
+        <dd><output data-testid="pt-ball-owner" data-owner="false" aria-live="polite">Not here</output></dd>
+      </dl>
+      <button type="button" class="pt-button" data-testid="pt-reset">Reset / Spawn Ball</button>
+      <p class="pt-hint">Open this page in a second window, place the two side by side, then drag and release to flick, or push the ball with the arrow keys.</p>
+    </section>
+  </main>
+  <script src="core.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
