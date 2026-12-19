@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PixelReplay: 16×16 studio with time-lapse</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="px-app">
+    <header class="px-header">
+      <h1>PixelReplay</h1>
+      <p>Draw on 256 pixels, then watch every stroke play back.</p>
+    </header>
+
+    <section class="px-board" aria-label="Canvas">
+      <div class="px-grid" data-testid="px-grid" tabindex="0" role="application" aria-label="16 by 16 canvas. Arrow keys move, Space paints."></div>
+      <p class="px-state">Status: <output data-testid="px-status" aria-live="polite">idle</output></p>
+    </section>
+
+    <aside class="px-tools" aria-label="Tools">
+      <section>
+        <h2>Colour</h2>
+        <div class="px-palette" id="px-palette"></div>
+        <label class="px-custom">Custom <input type="color" data-testid="px-color" value="#ff5d73"></label>
+        <div class="px-row">
+          <button type="button" data-testid="px-eraser" aria-pressed="false">Eraser</button>
+          <button type="button" data-testid="px-bucket" aria-pressed="false">Paint bucket</button>
+        </div>
+      </section>
+      <section>
+        <h2>History</h2>
+        <div class="px-row">
+          <button type="button" data-testid="px-undo" title="Ctrl+Z">Undo</button>
+          <button type="button" data-testid="px-redo" title="Ctrl+Y">Redo</button>
+        </div>
+      </section>
+      <section>
+        <h2>Time-lapse</h2>
+        <div class="px-row">
+          <button type="button" class="px-primary" data-testid="px-replay">Replay</button>
+          <label>Speed
+            <select data-testid="px-speed">
+              <option value="1">1x</option>
+              <option value="2">2x</option>
+              <option value="4">4x</option>
+            </select>
+          </label>
+        </div>
+      </section>
+      <section>
+        <h2>Board</h2>
+        <div class="px-row">
+          <button type="button" data-testid="px-export">Export PNG</button>
+          <button type="button" data-testid="px-clear">Clear Board</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <script src="core.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
