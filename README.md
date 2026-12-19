@@ -7,6 +7,7 @@ scriptwars-2026/
 ├── README.md
 ├── index.html            hub page linking to the apps
 ├── .gitignore
+├── vercel.json           adds the trailing slash to folder URLs on Vercel
 ├── 01-cadence-lock/
 ├── 02-pixel-replay/
 ├── 03-portal-tab/        in progress
