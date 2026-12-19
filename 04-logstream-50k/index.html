@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LogStream 50K: virtualized log inspector</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="ls-app">
+    <header class="ls-header">
+      <h1>LogStream 50K</h1>
+      <dl class="ls-stats">
+        <div><dt>Total logs</dt><dd data-testid="ls-total">0</dd></div>
+        <div><dt>Filtered</dt><dd data-testid="ls-filtered">0</dd></div>
+        <div><dt>DOM row nodes</dt><dd data-testid="ls-nodes">0</dd></div>
+        <div class="ls-spark"><dt>Error rate, last 60s</dt><dd><canvas data-testid="ls-sparkline" width="180" height="32" role="img" aria-label="Error rate over the last 60 seconds"></canvas></dd></div>
+      </dl>
+    </header>
+
+    <section class="ls-controls" aria-label="Stream controls">
+      <button type="button" data-testid="ls-pause" aria-pressed="false">Pause</button>
+      <fieldset class="ls-levels">
+        <legend class="ls-hidden">Levels</legend>
+        <label><input type="checkbox" data-testid="ls-filter-info" value="INFO" checked> INFO</label>
+        <label><input type="checkbox" data-testid="ls-filter-warn" value="WARN" checked> WARN</label>
+        <label><input type="checkbox" data-testid="ls-filter-error" value="ERROR" checked> ERROR</label>
+        <label><input type="checkbox" data-testid="ls-filter-debug" value="DEBUG" checked> DEBUG</label>
+      </fieldset>
+      <form class="ls-search" id="ls-search-form" role="search">
+        <input type="search" data-testid="ls-search" placeholder="Search service or message" aria-label="Search logs" spellcheck="false" autocomplete="off">
+        <label><input type="checkbox" data-testid="ls-regex-toggle"> Regex</label>
+        <output data-testid="ls-match-count" aria-live="polite">0 / 0</output>
+        <button type="button" data-testid="ls-prev">Previous</button>
+        <button type="button" data-testid="ls-next">Next</button>
+      </form>
+      <p class="ls-error-text" data-testid="ls-search-error" role="alert"></p>
+    </section>
+
+    <section class="ls-terminal" aria-label="Logs">
+      <div class="ls-viewport" data-testid="ls-viewport" tabindex="0">
+        <div class="ls-spacer" data-testid="ls-spacer"></div>
+      </div>
+      <button type="button" class="ls-jump" data-testid="ls-jump-latest" hidden>Jump to Latest</button>
+    </section>
+  </main>
+  <script src="core.js"></script>
+  <script src="generator.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
