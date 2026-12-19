@@ -68,6 +68,8 @@ The UI runs the clock with `setInterval` (`script.js` line 345) inside `play` (l
 }
 ```
 
+Pin ids are `"<gate id>:out"` and `"<gate id>:in0"` or `":in1"`. Gates and wires share one id counter.
+
 `type` is one of `AND OR NOT XOR NAND NOR TOGGLE LED CLOCK`. `state` is the gate's output signal (a toggle's switch position), saved so that a latch reloads holding the same value. LEDs have no output, so no `state`.
 
 `deserializeCircuit` (`core.js` line 188) builds a separate circuit and never touches the live one. A file is rejected with a readable message if it is not JSON, has the wrong version, an unknown type, a bad or duplicate id, a wire that does not run from an output to an input, two wires into one input, a gate with no position, or more than 2000 gates. The UI also refuses files over 1 MB (`importFile`, `script.js` line 376). Wires that point at a missing gate or pin are dropped and counted in the status line.
@@ -79,7 +81,7 @@ The UI runs the clock with `setInterval` (`script.js` line 345) inside `play` (l
 ![Wiring](screenshots/3-wiring.png)
 ![Gate palette](screenshots/4-gates.png)
 
-## Question 1
+## Q1. Walk through two ticks of an SR latch. What breaks without the second buffer?
 
 *Open your stepSimulation function and walk me through two ticks of an SR-Latch using your actual variables. What would break in your code if you updated the wire values directly instead of using a second buffer?*
 
@@ -92,9 +94,9 @@ In the SR preset, gate 1 is the R toggle, gate 2 the S toggle, gate 3 the NOR pr
 
 After each tick `current` and `next` swap. Tick 1 gives (Q, Q̄) = (0, 0) and tick 2 gives (1, 0). Turning S off again leaves it at (1, 0): the latch remembers.
 
-If `stepSimulation` wrote into `current` directly, gate 4 would read the Q that gate 3 had just written in the same tick, so results would depend on the order gates sit in the `gates` map. The clearest case: hold S = R = 1, so both outputs are 0, then release both. The buffered engine alternates (1, 1), (0, 0), (1, 1), because the two gates are symmetric. Updating in place settles on (1, 0) only because gate 3 was placed first. Delete and re-add the gates in the other order and the same circuit would settle the other way.
+If `stepSimulation` wrote into `current` directly, gate 4 would read the Q that gate 3 had just written in the same tick, so results would depend on the order gates sit in the `gates` map. The clearest case (traced with `core.js` against an in-place version of the same loop): hold S = R = 1, so both outputs are 0, then release both. The buffered engine alternates (1, 1), (0, 0), (1, 1), because the two gates are symmetric. Updating in place settles on (1, 0) only because gate 3 was placed first. Delete and re-add the gates in the other order and the same circuit would settle the other way.
 
-## Question 2
+## Q2. What is cleaned up when a gate is deleted, and how do imported ids not clash?
 
 *When I delete a gate that has 3 wires attached, show me everything you clean up in your state and on the screen. Also, after I import a saved JSON file and place a new gate, how do you stop its ID from clashing with the imported ones?*
 

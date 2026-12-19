@@ -10,7 +10,7 @@ scriptwars-2026/
 ├── vercel.json           adds the trailing slash to folder URLs on Vercel
 ├── 01-cadence-lock/
 ├── 02-pixel-replay/
-├── 03-portal-tab/        in progress
+├── 03-portal-tab/        planned, not in the repo yet
 ├── 04-logstream-50k/
 └── 05-gatecraft/
 ```
