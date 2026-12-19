@@ -33,7 +33,7 @@ One line per official user story, in the brief's order.
 - [x] 8. Ensure the layout is responsive and keyboard-accessible across desktop screen sizes. *No horizontal overflow at 1024px or 1920px; native controls with visible focus.*
 - [x] 9. (Optional) Add a toggle between Normalized Rhythm Mode (relative speed) and Strict Millisecond Mode. *The "Normalized rhythm" checkbox.*
 - [x] 10. (Optional) Add an "Attempt History" log showing the last 5 unlock attempts and their rhythm match scores. *Key `cl_history`.*
-- [x] 11. Validate the HTML, CSS, and JS code with zero console errors. *html-validate, stylelint (standard) and eslint (recommended) report no errors.*
+- [x] 11. Validate the HTML, CSS, and JS code with zero console errors. *html-validate, stylelint (standard) and eslint (recommended) report no errors (checked during development; the tooling is kept outside this repo).*
 - [x] 12. Document how your similarity algorithm works, include screenshots or a short screen recording in the README, and deploy the live site. *This file and the live link above.*
 
 ## How the score works
