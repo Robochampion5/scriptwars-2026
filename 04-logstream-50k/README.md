@@ -33,7 +33,7 @@ One line per official user story, in the brief's order.
 - [x] 7. Implement "Next Match" and "Previous Match" navigation that jumps the virtual viewport directly to the matching log line. *Buttons, Enter and Shift+Enter.*
 - [x] 8. Display live stats (Total Logs, Filtered Count, and Rendered DOM Nodes) plus a Pause/Resume stream button. *Header and controls bar.*
 - [x] 9. (Optional) Add Regex search support (with invalid-regex error handling) or a live Canvas error-rate sparkline. *Both.*
-- [x] 10. Ensure zero console errors and clean memory management during extended streaming. *Buffer capped at 100,000 logs; html-validate, stylelint and eslint report no errors.*
+- [x] 10. Ensure zero console errors and clean memory management during extended streaming. *Buffer capped at 100,000 logs; html-validate, stylelint and eslint report no errors (checked during development; the tooling is kept outside this repo).*
 - [x] 11. Document your virtualization approach, include screenshots or a short screen recording in the README, and deploy the live site. *This file and the live link above.*
 
 ## Virtualization
@@ -50,7 +50,7 @@ The brief mentions a provided starter `generator.js`, but the task page links no
 { id: 1, ts: 1766200000000, level: 'INFO', service: 'worker', message: 'user 3305 signed in' }
 ```
 
-`id` counts up from 1, `ts` is epoch milliseconds, and `level` is `INFO`, `WARN`, `ERROR` or `DEBUG`. Only `seedLogs` and `appendLogs` in `script.js` call `next`, so a different generator needs changes in those two places.
+`id` counts up from 1 (`ts` above is an example; it is whatever you pass to `next`), `ts` is epoch milliseconds, and `level` is `INFO`, `WARN`, `ERROR` or `DEBUG`. Only `seedLogs` and `appendLogs` in `script.js` call `next`, so a different generator needs changes in those two places.
 
 ## Screenshots
 
@@ -81,7 +81,7 @@ Every scroll made by code goes through `setScrollTop` (`script.js` line 140), wh
 Matches are stored as positions in the **filtered** list, not in the full buffer. `goToMatch` (line 249) centres the match:
 
 ```
-scrollTop = position × 24 − (600 − 24) / 2
+scrollTop = position × 24 − (viewport.clientHeight − 24) / 2   // clientHeight is 600
 ```
 
 Changing a filter rebuilds the filtered list and the match positions together (`rebuild`, line 86).
