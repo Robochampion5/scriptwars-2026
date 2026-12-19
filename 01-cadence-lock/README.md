@@ -3,7 +3,7 @@
 A lock that checks your typing rhythm as well as your passphrase.
 Plain HTML, CSS and JavaScript using the Performance API and localStorage.
 
-Live: TBD
+Live: https://scriptwars-2026.vercel.app/01-cadence-lock/
 
 ## Files
 

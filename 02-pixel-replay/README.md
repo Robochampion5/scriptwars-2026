@@ -3,7 +3,7 @@
 A 16×16 pixel art studio with undo/redo and a time-lapse of your drawing.
 Plain HTML, CSS and JavaScript using CSS Grid and Pointer Events.
 
-Live: TBD
+Live: https://scriptwars-2026.vercel.app/02-pixel-replay/
 
 ## Files
 

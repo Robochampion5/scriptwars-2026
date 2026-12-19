@@ -3,7 +3,7 @@
 A log inspector holding 50,000+ live logs with at most 60 row nodes in the DOM.
 Plain HTML, CSS and JavaScript with a hand-written virtual list.
 
-Live: TBD
+Live: https://scriptwars-2026.vercel.app/04-logstream-50k/
 
 ## Files
 
