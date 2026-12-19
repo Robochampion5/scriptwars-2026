@@ -12,7 +12,7 @@ scriptwars-2026/
 ├── 02-pixel-replay/
 ├── 03-portal-tab/        in progress
 ├── 04-logstream-50k/
-└── 05-gatecraft/         in progress
+└── 05-gatecraft/
 ```
 
 Every app folder has the same shape: `index.html`, `style.css`, `core.js` (pure logic), `script.js` (UI), `README.md` and `screenshots/`. LogStream also has `generator.js`.
@@ -23,7 +23,7 @@ Every app folder has the same shape: `index.html`, `style.css`, `core.js` (pure 
 | 2 | PixelReplay | 100 | [open](https://scriptwars-2026.vercel.app/02-pixel-replay/) | [02-pixel-replay](02-pixel-replay/) |
 | 3 | PortalTab | 200 | in progress | |
 | 4 | LogStream 50K | 200 | [open](https://scriptwars-2026.vercel.app/04-logstream-50k/) | [04-logstream-50k](04-logstream-50k/) |
-| 5 | GateCraft | 400 | in progress | |
+| 5 | GateCraft | 400 | [open](https://scriptwars-2026.vercel.app/05-gatecraft/) | [05-gatecraft](05-gatecraft/) |
 
 ## Pure vanilla
 

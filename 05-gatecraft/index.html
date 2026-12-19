@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GateCraft: digital logic simulator</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="gc-header">
+    <h1 class="gc-title">GateCraft</h1>
+    <div class="gc-group" role="toolbar" aria-label="Simulation">
+      <button type="button" data-testid="gc-play" id="gc-play" aria-pressed="false">Play</button>
+      <button type="button" data-testid="gc-pause" id="gc-pause" aria-pressed="false">Pause</button>
+      <button type="button" data-testid="gc-step" id="gc-step">Step</button>
+      <button type="button" data-testid="gc-reset" id="gc-reset">Reset signals</button>
+      <span class="gc-speed"><label for="gc-speed">Speed</label>
+        <input type="range" data-testid="gc-speed" id="gc-speed" min="1" max="20" value="8">
+        <output id="gc-speed-value" for="gc-speed">8/s</output>
+      </span>
+      <span class="gc-tick">Tick <output data-testid="gc-tick" id="gc-tick">0</output></span>
+    </div>
+    <div class="gc-group" role="toolbar" aria-label="Edit">
+      <button type="button" data-testid="gc-undo" id="gc-undo">Undo</button>
+      <button type="button" data-testid="gc-redo" id="gc-redo">Redo</button>
+      <button type="button" data-testid="gc-delete" id="gc-delete">Delete gate</button>
+      <button type="button" data-testid="gc-clear" id="gc-clear">Clear board</button>
+    </div>
+    <div class="gc-group" role="toolbar" aria-label="Files and presets">
+      <button type="button" data-testid="gc-preset-sr" id="gc-preset-sr">Load SR-Latch</button>
+      <button type="button" data-testid="gc-preset-halfadder" id="gc-preset-halfadder">Load Half Adder</button>
+      <button type="button" data-testid="gc-export" id="gc-export">Export JSON</button>
+      <label class="gc-import">Import JSON
+        <input type="file" data-testid="gc-import" id="gc-import" accept=".json,application/json">
+      </label>
+    </div>
+  </header>
+  <main class="gc-main">
+    <div class="gc-palette" role="toolbar" aria-label="Add a component" aria-orientation="vertical">
+      <button type="button" data-testid="gc-palette-toggle" data-type="TOGGLE">Toggle input</button>
+      <button type="button" data-testid="gc-palette-led" data-type="LED">LED output</button>
+      <button type="button" data-testid="gc-palette-and" data-type="AND">AND</button>
+      <button type="button" data-testid="gc-palette-or" data-type="OR">OR</button>
+      <button type="button" data-testid="gc-palette-not" data-type="NOT">NOT</button>
+      <button type="button" data-testid="gc-palette-xor" data-type="XOR">XOR</button>
+      <button type="button" data-testid="gc-palette-nand" data-type="NAND">NAND</button>
+      <button type="button" data-testid="gc-palette-nor" data-type="NOR">NOR</button>
+      <button type="button" data-testid="gc-palette-clock" data-type="CLOCK">Clock pulse</button>
+    </div>
+    <section class="gc-scroll" id="gc-scroll" aria-label="Circuit board">
+      <svg data-testid="gc-board" id="gc-board" class="gc-board" width="1200" height="720" viewBox="0 0 1200 720">
+        <text id="gc-hint" class="gc-hint" x="420" y="340">Add parts from the left, or load a preset above.</text>
+        <g id="gc-wires"></g>
+        <g id="gc-gates"></g>
+        <path id="gc-rubber" data-testid="gc-rubber" class="gc-rubber" display="none"></path>
+      </svg>
+    </section>
+  </main>
+  <footer class="gc-footer">
+    <output data-testid="gc-status" id="gc-status" aria-live="polite"></output>
+    <p>Click an output pin, then an input pin. Click a wire to remove it. Delete removes the selected gate; arrows move it.</p>
+  </footer>
+  <script src="core.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

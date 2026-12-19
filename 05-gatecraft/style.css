@@ -1,0 +1,318 @@
+/* GateCraft: dark workbench layout and signal styling.
+   HIGH is amber, thick and glowing; LOW is thin, grey and hollow. */
+:root {
+  --gc-bench: #161b2e;
+  --gc-panel: #1f2640;
+  --gc-line: #3a4468;
+  --gc-text: #e6e9f5;
+  --gc-low: #8791b8;
+  --gc-high: #ffb454;
+  --gc-focus: #6cb6ff;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+  margin: 0;
+  background: var(--gc-bench);
+  color: var(--gc-text);
+  font: 14px/1.4 system-ui, sans-serif;
+}
+
+.gc-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 10px 16px;
+  background: var(--gc-panel);
+  border-bottom: 1px solid var(--gc-line);
+}
+
+.gc-title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.gc-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+button,
+.gc-import {
+  padding: 6px 10px;
+  background: var(--gc-bench);
+  color: inherit;
+  border: 1px solid var(--gc-line);
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover,
+.gc-import:hover {
+  border-color: var(--gc-low);
+}
+
+button[aria-pressed="true"] {
+  background: var(--gc-text);
+  color: var(--gc-bench);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible,
+.gc-import:focus-within {
+  outline: 2px solid var(--gc-focus);
+  outline-offset: 2px;
+}
+
+.gc-import input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.gc-speed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gc-speed input {
+  width: 110px;
+  accent-color: var(--gc-high);
+}
+
+.gc-speed output {
+  min-width: 4ch;
+}
+
+.gc-tick {
+  min-width: 11ch;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.gc-main {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.gc-palette {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: auto;
+  padding: 10px;
+  background: var(--gc-panel);
+  border-right: 1px solid var(--gc-line);
+}
+
+.gc-palette button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+}
+
+.gc-palette svg {
+  flex: none;
+  pointer-events: none;
+}
+
+.gc-scroll {
+  overflow: auto;
+}
+
+.gc-board {
+  display: block;
+  margin: 0 auto;
+  background-color: #1a2038;
+  background-image: radial-gradient(circle at 1px 1px, var(--gc-line) 1px, transparent 0);
+  background-size: 20px 20px;
+  user-select: none;
+  touch-action: none;
+}
+
+.gc-hint {
+  fill: var(--gc-low);
+  font-size: 16px;
+}
+
+.gc-gate {
+  cursor: grab;
+}
+
+.gc-gate:focus {
+  outline: none;
+}
+
+.gc-frame {
+  fill: transparent;
+  stroke: transparent;
+}
+
+.gc-gate.gc-selected .gc-frame,
+.gc-gate:focus-visible .gc-frame {
+  stroke: var(--gc-focus);
+  stroke-dasharray: 4 3;
+}
+
+.gc-body {
+  fill: var(--gc-panel);
+  stroke: var(--gc-text);
+  stroke-width: 2;
+}
+
+.gc-stub {
+  fill: none;
+  stroke: var(--gc-low);
+  stroke-width: 2;
+}
+
+.gc-label {
+  fill: var(--gc-low);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.gc-pin {
+  fill: var(--gc-bench);
+  stroke: var(--gc-low);
+  stroke-width: 2;
+  cursor: crosshair;
+}
+
+.gc-pin[data-value="1"] {
+  fill: var(--gc-high);
+  stroke: var(--gc-high);
+  filter: drop-shadow(0 0 4px var(--gc-high));
+}
+
+.gc-pin:hover,
+.gc-pin:focus-visible,
+.gc-pin.gc-pending {
+  outline: 2px solid var(--gc-focus);
+  outline-offset: 2px;
+}
+
+.gc-pin:focus-visible {
+  stroke: var(--gc-focus);
+  stroke-width: 4;
+}
+
+.gc-wire {
+  cursor: pointer;
+}
+
+.gc-wire:focus {
+  outline: none;
+}
+
+.gc-wire-line {
+  fill: none;
+  stroke: var(--gc-low);
+  stroke-width: 2;
+}
+
+.gc-wire[data-value="1"] .gc-wire-line {
+  stroke: var(--gc-high);
+  stroke-width: 4.5;
+  filter: drop-shadow(0 0 3px var(--gc-high));
+}
+
+.gc-wire-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+}
+
+.gc-wire:hover .gc-wire-line,
+.gc-wire:focus-visible .gc-wire-line {
+  stroke: var(--gc-focus);
+}
+
+.gc-rubber {
+  fill: none;
+  stroke: var(--gc-focus);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}
+
+.gc-switch {
+  cursor: pointer;
+}
+
+.gc-track {
+  fill: var(--gc-bench);
+  stroke: var(--gc-low);
+  stroke-width: 2;
+}
+
+.gc-knob {
+  fill: var(--gc-low);
+}
+
+.gc-gate[data-value="1"] .gc-track {
+  stroke: var(--gc-high);
+}
+
+.gc-gate[data-value="1"] .gc-knob {
+  fill: var(--gc-high);
+  transform: translateX(16px);
+}
+
+.gc-bulb {
+  fill: var(--gc-bench);
+  stroke: var(--gc-low);
+  stroke-width: 2;
+}
+
+.gc-digit {
+  fill: var(--gc-low);
+  font: bold 16px ui-monospace, Menlo, Consolas, monospace;
+  text-anchor: middle;
+}
+
+.gc-gate[data-value="1"] .gc-bulb {
+  fill: var(--gc-high);
+  stroke: var(--gc-text);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 10px var(--gc-high));
+}
+
+.gc-gate[data-value="1"] .gc-digit {
+  fill: var(--gc-bench);
+}
+
+.gc-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 6px 16px;
+  background: var(--gc-panel);
+  border-top: 1px solid var(--gc-line);
+}
+
+.gc-footer p {
+  margin: 0;
+  color: var(--gc-low);
+}
