@@ -15,7 +15,7 @@
   const colorInput = $('px-color');
   const speedSelect = $('px-speed');
   const replayButton = $('px-replay');
-  const toolButtons = { eraser: $('px-eraser'), bucket: $('px-bucket') };
+  const toolButtons = { pencil: $('px-pencil'), eraser: $('px-eraser'), bucket: $('px-bucket') };
 
   const saved = loadState();
   let grid = saved ? saved.grid : new Array(PX.SIZE * PX.SIZE).fill('');
@@ -310,6 +310,7 @@
   window.addEventListener('blur', endStroke);
   gridElement.addEventListener('keydown', handleGridKey);
   document.addEventListener('keydown', handleShortcut);
+  toolButtons.pencil.addEventListener('click', () => selectTool('pencil'));
   toolButtons.eraser.addEventListener('click', () => selectTool('eraser'));
   toolButtons.bucket.addEventListener('click', () => selectTool('bucket'));
   colorInput.addEventListener('input', () => selectColor(colorInput.value));

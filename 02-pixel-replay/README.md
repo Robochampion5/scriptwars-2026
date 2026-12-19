@@ -21,17 +21,19 @@ Open `index.html` in a browser, or serve this folder with any static server.
 
 ## Features
 
-- [x] 1. 16×16 CSS Grid with one delegated set of pointer listeners on the grid
-- [x] 2. Click and drag painting that ends cleanly when released outside the grid
-- [x] 3. Palette, custom `input type="color"` and Eraser
-- [x] 4. Undo and Redo buttons, Ctrl/Cmd+Z, Ctrl+Y, Ctrl/Cmd+Shift+Z
-- [x] 5. A new edit after undo clears redo
-- [x] 6. Every action recorded in order; Replay animates from a blank board
-- [x] 7. Replay at 1x, 2x and 4x; editing is disabled while it runs
-- [x] 8. Artwork persists across reloads (`px_state`); Clear Board
-- [x] 9. (Optional) Paint bucket and Export PNG
-- [x] 10. Zero console errors or warnings
-- [x] 11. Data structure documented, screenshots, live demo
+One line per official user story, in the brief's order.
+
+- [x] 1. Render a 16×16 interactive pixel grid using CSS Grid and Vanilla JS event delegation. *One set of pointer listeners on the grid.*
+- [x] 2. Support both click and click-and-drag painting smoothly, stopping cleanly if the pointer is released outside the grid. *Pointer capture; fast drags are joined with `lineCells`.*
+- [x] 3. Provide a color palette, custom `<input type="color">` picker, and an Eraser tool. *Pencil, Eraser and Bucket show which is active.*
+- [x] 4. Implement working Undo and Redo buttons (plus Ctrl+Z / Ctrl+Y shortcuts). *Cmd and Ctrl/Cmd+Shift+Z also work.*
+- [x] 5. Clear the Redo stack automatically whenever the user paints a new pixel after undoing. *`push` in `createHistory`.*
+- [x] 6. Record every paint action in order and implement a "Replay" button that animates the artwork from a blank grid. *`actionLog`; see Q2.*
+- [x] 7. Support at least 2 replay speeds (1x and 2x or 4x) and prevent editing while replay is active. *1x, 2x and 4x.*
+- [x] 8. Persist the current artwork in localStorage across page reloads and include a "Clear Board" button. *Key `px_state`.*
+- [x] 9. (Optional) Add a Paint Bucket (Flood Fill) tool or Export to PNG button. *Both.*
+- [x] 10. Validate the HTML, CSS, and JS code with zero console errors. *html-validate, stylelint (standard) and eslint (recommended) report no errors.*
+- [x] 11. Document your Undo/Redo and Replay data structure, include screenshots or a short screen recording in the README, and deploy the live site. *This file and the live link above.*
 
 Keyboard painting: focus the board, move with the arrow keys, paint with Space or Enter.
 
@@ -77,6 +79,17 @@ So one Undo restores the colour from before the drag. A stroke that changed noth
 ## Q2. Does replay read `undoStack` or a separate log? What about speed changes and Clear during replay?
 
 It reads the separate `actionLog` (`startReplay`, `script.js` line 175). Undo and redo are appended to that log too (`stepHistory`, line 161), so replay shows what really happened, including corrections.
+
+```js
+replayTimer = setTimeout(playStep, STEP_MS / Number(speedSelect.value)); // inside playStep
+
+function stopReplay() {
+  clearTimeout(replayTimer);
+  replayTimer = null;
+  render();
+  updateControls();
+}
+```
 
 - **Speed change:** each step reads the select when scheduling the next one, so the new speed applies from the following step without restarting.
 - **Clear Board:** `clearBoard` (line 207) empties the grid, both stacks and the log, and calls `stopReplay` (line 199), which `clearTimeout`s the single pending step. No later step can paint.
