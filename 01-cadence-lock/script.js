@@ -190,6 +190,7 @@
   function renderProgress() {
     const done = reps.length || (profile && profile.passphrase === passphraseInput.value ? REPS_NEEDED : 0);
     $('cl-enroll-progress').textContent = `${done}/${REPS_NEEDED}`;
+    document.getElementById('cl-meter-fill').style.width = `${(done / REPS_NEEDED) * 100}%`;
   }
 
   /** Judges one unlock attempt and records it in the history. */

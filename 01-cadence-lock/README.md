@@ -21,18 +21,20 @@ Open `index.html` in a browser, or serve this folder with any static server.
 
 ## Features
 
-- [x] 1. Enroll a custom passphrase over 3 successful repetitions; the profile persists in localStorage (`cl_profile`)
-- [x] 2. Inter-key latencies captured with `performance.now()`; `event.repeat` ignored
-- [x] 3. Paste, drop, context-menu paste and Ctrl/Cmd+V blocked in both typing fields
-- [x] 4. Backspace and clearing keep the timestamp array aligned with the text
-- [x] 5. Tolerance slider changes verification strictness, re-scoring the last attempt live
-- [x] 6. Expected vs actual bars for every gap, updating while you type
-- [x] 7. Accessible granted/denied message with a numeric similarity percentage
-- [x] 8. Keyboard accessible layout for desktop widths
-- [x] 9. (Optional) Normalized rhythm mode or strict millisecond mode
-- [x] 10. (Optional) History of the last 5 attempts
-- [x] 11. Zero console errors or warnings
-- [x] 12. Algorithm documented, screenshots, live demo
+One line per official user story, in the brief's order.
+
+- [x] 1. Allow users to enroll a custom passphrase across 3 successful repetitions and persist the rhythm profile in localStorage. *Step 1, with an n/3 progress bar; key `cl_profile`.*
+- [x] 2. Capture inter-keystroke latencies using performance.now() while ignoring event.repeat events. *`handleKeydown`.*
+- [x] 3. Block pasting into both enrollment and verification inputs. *`paste`, `drop`, context menu, `beforeinput` and Ctrl/Cmd+V.*
+- [x] 4. Handle Backspace and clearing the input without corrupting the timestamp array or causing off-by-one errors. *`syncTimestamps`; see Q1.*
+- [x] 5. Provide a configurable tolerance/threshold slider that updates verification strictness. *5% to 100%, re-scores the last attempt.*
+- [x] 6. Display a visual cadence comparison (expected vs. actual beat bars) after or during each attempt. *Updates while typing.*
+- [x] 7. Display clear, accessible unlocked/denied feedback with a numeric similarity percentage. *`<output aria-live>`.*
+- [x] 8. Ensure the layout is responsive and keyboard-accessible across desktop screen sizes. *No horizontal overflow at 1024px or 1920px; native controls with visible focus.*
+- [x] 9. (Optional) Add a toggle between Normalized Rhythm Mode (relative speed) and Strict Millisecond Mode. *The "Normalized rhythm" checkbox.*
+- [x] 10. (Optional) Add an "Attempt History" log showing the last 5 unlock attempts and their rhythm match scores. *Key `cl_history`.*
+- [x] 11. Validate the HTML, CSS, and JS code with zero console errors. *html-validate, stylelint (standard) and eslint (recommended) report no errors.*
+- [x] 12. Document how your similarity algorithm works, include screenshots or a short screen recording in the README, and deploy the live site. *This file and the live link above.*
 
 ## How the score works
 
@@ -83,4 +85,4 @@ The allowed difference is `tolerance × 200`, and the actual difference is 100 m
 | 75% | 150 ms | 33 |
 | 100% | 200 ms | 50 |
 
-The slider changes only the width of the allowed window. Moving it re-scores the last attempt immediately (`applySettings`, `script.js` line 246). A 50% slower gap stays below the 60% pass mark even at the maximum. In normalized mode a single gap is rescaled to 200 ms and scores 100, because only relative rhythm counts.
+The slider changes only the width of the allowed window. Moving it re-scores the last attempt immediately (`applySettings`, `script.js` line 247). A 50% slower gap stays below the 60% pass mark even at the maximum. In normalized mode a single gap is rescaled to 200 ms and scores 100, because only relative rhythm counts.
