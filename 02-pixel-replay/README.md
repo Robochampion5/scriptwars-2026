@@ -32,7 +32,7 @@ One line per official user story, in the brief's order.
 - [x] 7. Support at least 2 replay speeds (1x and 2x or 4x) and prevent editing while replay is active. *1x, 2x and 4x.*
 - [x] 8. Persist the current artwork in localStorage across page reloads and include a "Clear Board" button. *Key `px_state`.*
 - [x] 9. (Optional) Add a Paint Bucket (Flood Fill) tool or Export to PNG button. *Both.*
-- [x] 10. Validate the HTML, CSS, and JS code with zero console errors. *html-validate, stylelint (standard) and eslint (recommended) report no errors.*
+- [x] 10. Validate the HTML, CSS, and JS code with zero console errors. *html-validate, stylelint (standard) and eslint (recommended) report no errors (checked during development; the tooling is kept outside this repo).*
 - [x] 11. Document your Undo/Redo and Replay data structure, include screenshots or a short screen recording in the README, and deploy the live site. *This file and the live link above.*
 
 Keyboard painting: focus the board, move with the arrow keys, paint with Space or Enter.
