@@ -29,7 +29,7 @@ One line per official user story, in the brief's order.
 - [x] 3. Click an output pin, then an input pin, to draw a wire (dashed preview, Esc cancels). Click a wire to delete it. An input takes one wire, so a new one replaces the old.
 - [x] 4. HIGH is amber, glowing and thick with filled pins and a `1` on LEDs; LOW is thin grey with hollow pins and a `0`.
 - [x] 5. Double-buffered tick loop with Play, Pause, Step and a speed slider (1 to 20 ticks per second), plus a tick counter and Reset signals.
-- [x] 6. SR latch and self-fed NOT oscillator simulate without stack overflow or freezing.
+- [x] 6. SR latch and self-fed NOT oscillator (wire a NOT gate's output to its own input) simulate without stack overflow or freezing.
 - [x] 7. Deleting a gate removes every attached wire from state and screen.
 - [x] 8. One-click presets: Load SR-Latch and Load Half Adder.
 - [x] 9. Export to a JSON file, import by file picker or drag and drop, and autosave to `localStorage` (key `gc_circuit`).
@@ -94,7 +94,7 @@ In the SR preset, gate 1 is the R toggle, gate 2 the S toggle, gate 3 the NOR pr
 
 After each tick `current` and `next` swap. Tick 1 gives (Q, Q̄) = (0, 0) and tick 2 gives (1, 0). Turning S off again leaves it at (1, 0): the latch remembers.
 
-If `stepSimulation` wrote into `current` directly, gate 4 would read the Q that gate 3 had just written in the same tick, so results would depend on the order gates sit in the `gates` map. The clearest case (traced with `core.js` against an in-place version of the same loop): hold S = R = 1, so both outputs are 0, then release both. The buffered engine alternates (1, 1), (0, 0), (1, 1), because the two gates are symmetric. Updating in place settles on (1, 0) only because gate 3 was placed first. Delete and re-add the gates in the other order and the same circuit would settle the other way.
+If `stepSimulation` wrote into `current` directly, gate 4 would read the Q that gate 3 had just written in the same tick, so results would depend on the order gates sit in the `gates` map. The clearest case: hold S = R = 1, so both outputs are 0, then release both. The buffered engine alternates (1, 1), (0, 0), (1, 1), because the two gates are symmetric. Updating in place settles on (1, 0) only because gate 3 was placed first. Delete and re-add the gates in the other order and the same circuit would settle the other way.
 
 ## Q2. What is cleaned up when a gate is deleted, and how do imported ids not clash?
 
