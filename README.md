@@ -1,6 +1,8 @@
 # scriptwars-2026
 
-Solo entry for Script Wars 2026, a 24-hour vanilla web development contest: five small apps, one folder each.
+Solo entry by Adarsh Singh (Robochampion5) for Script Wars 2026 (Geekhaven × OpenCode), a 24-hour pure vanilla HTML/CSS/JavaScript challenge: five small apps, one folder each, 1,000 points.
+
+**Live: https://scriptwars-2026.vercel.app/**
 
 ```
 scriptwars-2026/
@@ -21,9 +23,9 @@ Every app folder has the same shape: `index.html`, `style.css`, `core.js` (pure 
 |---|---|---|---|---|
 | 1 | CadenceLock | 100 | [open](https://scriptwars-2026.vercel.app/01-cadence-lock/) | [01-cadence-lock](01-cadence-lock/) |
 | 2 | PixelReplay | 100 | [open](https://scriptwars-2026.vercel.app/02-pixel-replay/) | [02-pixel-replay](02-pixel-replay/) |
-| 3 | PortalTab | 200 | [open](https://scriptwars-2026.vercel.app/03-portal-tab/) | [03-portal-tab](03-portal-tab/) |
-| 4 | LogStream 50K | 200 | [open](https://scriptwars-2026.vercel.app/04-logstream-50k/) | [04-logstream-50k](04-logstream-50k/) |
-| 5 | GateCraft | 400 | [open](https://scriptwars-2026.vercel.app/05-gatecraft/) | [05-gatecraft](05-gatecraft/) |
+| 3 | PortalTab | 200 (100 + 100) | [open](https://scriptwars-2026.vercel.app/03-portal-tab/) | [03-portal-tab](03-portal-tab/) |
+| 4 | LogStream 50K | 200 (100 + 100) | [open](https://scriptwars-2026.vercel.app/04-logstream-50k/) | [04-logstream-50k](04-logstream-50k/) |
+| 5 | GateCraft | 400 (150 + 150 + 100) | [open](https://scriptwars-2026.vercel.app/05-gatecraft/) | [05-gatecraft](05-gatecraft/) |
 
 ## Pure vanilla
 
