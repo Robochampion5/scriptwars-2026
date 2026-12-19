@@ -308,8 +308,10 @@
     goToMatch(event.shiftKey ? -1 : 1);
   });
   regexToggle.addEventListener('change', runSearch);
-  document.getElementById('ls-search-form').addEventListener('submit', (event) => event.preventDefault());
-  $('ls-next').addEventListener('click', () => goToMatch(1));
+  document.getElementById('ls-search-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    goToMatch(1);
+  });
   $('ls-prev').addEventListener('click', () => goToMatch(-1));
   window.addEventListener('pagehide', stopTimers);
   window.addEventListener('pageshow', (event) => {
