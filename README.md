@@ -1,1 +1,33 @@
 # scriptwars-2026
+
+Solo entry for Script Wars 2026, a 24-hour vanilla web development contest: five small apps, one folder each.
+
+```
+scriptwars-2026/
+├── README.md
+├── index.html            hub page linking to the apps
+├── .gitignore
+├── 01-cadence-lock/
+├── 02-pixel-replay/
+├── 03-portal-tab/        in progress
+├── 04-logstream-50k/
+└── 05-gatecraft/         in progress
+```
+
+Every app folder has the same shape: `index.html`, `style.css`, `core.js` (pure logic), `script.js` (UI), `README.md` and `screenshots/`. LogStream also has `generator.js`.
+
+| # | Task | Points | Live | Folder |
+|---|---|---|---|---|
+| 1 | CadenceLock | 100 | [open](SITE/01-cadence-lock/) | [01-cadence-lock](01-cadence-lock/) |
+| 2 | PixelReplay | 100 | [open](SITE/02-pixel-replay/) | [02-pixel-replay](02-pixel-replay/) |
+| 3 | PortalTab | 200 | in progress | |
+| 4 | LogStream 50K | 200 | [open](SITE/04-logstream-50k/) | [04-logstream-50k](04-logstream-50k/) |
+| 5 | GateCraft | 400 | in progress | |
+
+## Pure vanilla
+
+Only HTML, CSS and JavaScript. No frameworks, CSS kits, libraries, packages, build step or external resources.
+
+## Run
+
+Open any `index.html` in a browser, or serve the folder with any static server (for example `python3 -m http.server`).
