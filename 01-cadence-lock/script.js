@@ -278,6 +278,9 @@
     enroll.reset();
     renderProgress();
     renderBars();
+    if (profile && profile.passphrase !== passphraseInput.value) {
+      enrollMessage.textContent = 'The saved profile keeps the old passphrase until you enroll this one 3 times.';
+    }
   });
   toleranceInput.addEventListener('input', applySettings);
   modeToggle.addEventListener('change', applySettings);
