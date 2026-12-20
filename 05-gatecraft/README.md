@@ -106,6 +106,6 @@ If `stepSimulation` wrote into `current` directly, gate 4 would read the Q that 
 - deletes those pin ids from `pins`, `current` and `next` (line 88 onwards);
 - deletes the gate from `gates` (line 92).
 
-On screen, `deleteSelected` (`script.js` line 277) calls `render` (line 180). It cancels any half-drawn wire, clears the `gateViews` and `wireViews` lookups, empties both SVG layers and redraws from state, so the gate, its pins and all three wires are gone and downstream pins repaint. The edit is autosaved and can be undone.
+On screen, `deleteSelected` (`script.js` line 277) calls `render` (line 283; defined at line 180). It cancels any half-drawn wire, clears the `gateViews` and `wireViews` lookups, empties both SVG layers and redraws from state, so the gate, its pins and all three wires are gone and downstream pins repaint. The edit is autosaved and can be undone.
 
 For ids, gates and wires draw from one counter, `nextId`. On import `buildCircuit` (`core.js` line 153) ignores the file's `nextId`, tracks the largest gate and wire id it actually read, including dropped wires, and sets `nextId = maxId + 1` (line 183). `addGate` (line 45) uses that value and increments it.
