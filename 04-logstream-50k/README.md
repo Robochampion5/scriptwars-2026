@@ -29,7 +29,7 @@ One line per official user story, in the brief's order.
 - [x] 3. Implement smooth virtual scrolling with accurate scrollbar height and zero row overlap or drift. *Full-height spacer, fixed 24px rows.*
 - [x] 4. Support sticky auto-scroll that pauses immediately when the user scrolls up and displays a "Jump to Latest" button. *See Q2.*
 - [x] 5. Filter logs by severity level (INFO, WARN, ERROR, DEBUG) cleanly against both historical and incoming logs. *Four checkboxes.*
-- [x] 6. Support live keyword search with match count display and highlighted matches. *Hits are wrapped in `<mark>`; the first 300 characters of a line are searched.*
+- [x] 6. Support live keyword search with match count display and highlighted matches. *Matches the whole visible row (time, level, service, message), ignoring case, so `ERROR` or the regex `ERROR|WARN` work. Hits are wrapped in `<mark>`; the first 300 characters of a row are searched.*
 - [x] 7. Implement "Next Match" and "Previous Match" navigation that jumps the virtual viewport directly to the matching log line. *Buttons, Enter and Shift+Enter.*
 - [x] 8. Display live stats (Total Logs, Filtered Count, and Rendered DOM Nodes) plus a Pause/Resume stream button. *Header and controls bar.*
 - [x] 9. (Optional) Add Regex search support (with invalid-regex error handling) or a live Canvas error-rate sparkline. *Both; regexes that could freeze the page are refused, see "Safe search".*
@@ -50,7 +50,7 @@ A JavaScript regex cannot be stopped once it starts on a line, so risky ones are
 - a repeated group that holds a repeat or `|`, such as `(a+)+` or `(a|aa)*`;
 - so many repeats and alternations together that one line could be split too many ways (two of `.*` are fine, three are not). This is a deliberately cautious estimate (`canRunAway` in `core.js`), so a few harmless patterns such as `(\d+\.){3}` are refused too.
 
-Only the first 300 characters of a line are searched. Accepted patterns are scanned in 8 ms slices (`scanStep` in `script.js`), so scrolling and streaming carry on; the match count ends in `…` until the scan finishes.
+Search runs on the row as one line, `HH:MM:SS LEVEL service message` (`rowText` in `core.js`), so `^` anchors at the time. Only its first 300 characters are searched. Accepted patterns are scanned in 8 ms slices (`scanStep` in `script.js`), so scrolling and streaming carry on; the match count ends in `…` until the scan finishes.
 
 ## Log records
 
@@ -86,9 +86,9 @@ row.node.style.transform = `translateY(${position * ROW_HEIGHT}px)`;
 
 ## Q2. How is your scroll told apart from auto-scroll? How does Next Match compute `scrollTop` with a filter on?
 
-Every scroll made by code goes through `setScrollTop` (`script.js` line 169), which remembers the resulting position in `lastTop`. `handleScroll` (line 245) ignores events that land on that position; anything else is the user. Scrolling up un-pins, and returning to the bottom pins again. Wheel-up and ArrowUp/PageUp/Home also un-pin at once (`unpin`, line 258), so a frame of new logs cannot pull the view back. While un-pinned, new rows are added below and `scrollTop` is not touched. The one exception is a buffer trim past 100,000 logs, where `trimBuffer` (line 76) shifts `scrollTop` so the same lines stay in view.
+Every scroll made by code goes through `setScrollTop` (`script.js` line 169), which remembers the resulting position in `lastTop`. `handleScroll` (line 248) ignores events that land on that position; anything else is the user. Scrolling up un-pins, and returning to the bottom pins again. Wheel-up and ArrowUp/PageUp/Home also un-pin at once (`unpin`, line 261), so a frame of new logs cannot pull the view back. While un-pinned, new rows are added below and `scrollTop` is not touched. The one exception is a buffer trim past 100,000 logs, where `trimBuffer` (line 76) shifts `scrollTop` so the same lines stay in view.
 
-Matches are stored as positions in the **filtered** list, not in the full buffer. `goToMatch` (line 274) centres the match:
+Matches are stored as positions in the **filtered** list, not in the full buffer. `goToMatch` (line 277) centres the match:
 
 ```
 scrollTop = position × 24 − (viewport.clientHeight − 24) / 2   // clientHeight is 600

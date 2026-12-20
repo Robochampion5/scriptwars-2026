@@ -210,20 +210,23 @@
     row.key = key;
     row.node.dataset.id = log.id;
     row.node.dataset.level = log.level;
-    row.time.textContent = new Date(log.ts).toLocaleTimeString('en-GB');
-    row.level.textContent = log.level;
-    fillBody(row.body, LS.bodyText(log));
+    const ranges = pattern ? LS.matchRanges(LS.rowText(log), pattern) : [];
+    let offset = 0;
+    LS.rowParts(log).forEach((text, i) => {
+      fillColumn([row.time, row.level, row.body][i], text, LS.clipRanges(ranges, offset, text.length));
+      offset += text.length + 1; // the space that joins the columns in rowText
+    });
   }
 
-  /** Sets the row text, wrapping search hits in <mark> elements. */
-  function fillBody(element, text) {
-    if (!pattern) {
+  /** Sets one column's text, wrapping search hits in <mark> elements. */
+  function fillColumn(element, text, ranges) {
+    if (!ranges.length) {
       element.textContent = text;
       return;
     }
     const parts = [];
     let done = 0;
-    LS.matchRanges(text, pattern).forEach(([start, end]) => {
+    ranges.forEach(([start, end]) => {
       const mark = document.createElement('mark');
       mark.textContent = text.slice(start, end);
       parts.push(text.slice(done, start), mark);

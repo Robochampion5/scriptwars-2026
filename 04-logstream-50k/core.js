@@ -23,8 +23,17 @@
     return indices;
   }
 
-  /** The text a log row shows after its time and level, and that search runs against. */
-  const bodyText = (log) => `${log.service} ${log.message}`;
+  /** Local time of a log as HH:MM:SS; far cheaper than toLocaleTimeString across 100,000 logs. */
+  function formatTime(ts) {
+    const date = new Date(ts);
+    return [date.getHours(), date.getMinutes(), date.getSeconds()].map((part) => String(part).padStart(2, '0')).join(':');
+  }
+
+  /** The three columns a log row shows: time, level, then service and message. */
+  const rowParts = (log) => [formatTime(log.ts), log.level, `${log.service} ${log.message}`];
+
+  /** The whole visible row as one line, which is what search runs against. */
+  const rowText = (log) => rowParts(log).join(' ');
 
   const MAX_PATTERN = 100;
   const MAX_SEARCHED = 300; // characters per line: one exec cannot be interrupted, so bound its input
@@ -108,12 +117,19 @@
       .filter(([start, end]) => end > start);
   }
 
+  /** The pieces of match ranges that fall inside one column, relative to where it starts. */
+  function clipRanges(ranges, offset, length) {
+    return ranges
+      .map(([start, end]) => [Math.max(start - offset, 0), Math.min(end - offset, length)])
+      .filter(([start, end]) => end > start);
+  }
+
   /** Scans from a position until the end or until expired() says to yield. */
   function scanMatches(logs, filteredIndices, pattern, from, expired = () => false) {
     const positions = [];
     let next = from;
     while (next < filteredIndices.length) {
-      if (matchRanges(bodyText(logs[filteredIndices[next]]), pattern).length) positions.push(next);
+      if (matchRanges(rowText(logs[filteredIndices[next]]), pattern).length) positions.push(next);
       next += 1;
       if (expired()) break;
     }
@@ -135,7 +151,7 @@
   }
 
   const api = {
-    MAX_ROWS, getVisibleRange, buildFilteredIndices, bodyText, patternProblem, createPattern, matchRanges,
+    MAX_ROWS, getVisibleRange, buildFilteredIndices, rowParts, rowText, patternProblem, createPattern, matchRanges, clipRanges,
     scanMatches, findMatches, nextMatchIndex
   };
   root.LS = Object.assign(root.LS || {}, api);
