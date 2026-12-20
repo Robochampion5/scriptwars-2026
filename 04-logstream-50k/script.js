@@ -10,6 +10,7 @@
   const MAX_LOGS = 100000;
   const TRIM = 5000;
   const SEARCH_DELAY = 150;
+  const SCAN_SLICE_MS = 8;
   const SAMPLES = 60;
 
   /** Finds an element by its data-testid. */
@@ -31,9 +32,10 @@
   let filtered = [];
   let matches = [];
   let pattern = null;
-  let query = '';
-  let useRegex = false;
   let current = -1;
+  let scanAt = 0; // filtered positions below this have been searched
+  let scanTimer = null;
+  let keepLog = null; // selected log to find again while a rescan runs
   let pinned = true;
   let lastTop = 0;
   let paused = false;
@@ -63,13 +65,9 @@
   /** Adds a batch and extends the filtered list and matches incrementally. */
   function appendLogs(count) {
     const firstLog = logs.length;
-    const firstPosition = filtered.length;
     for (let i = 0; i < count; i += 1) logs.push(nextLog(Date.now()));
     LS.buildFilteredIndices(logs, levels, firstLog).forEach((index) => filtered.push(index));
-    if (pattern) {
-      LS.findMatches(logs, filtered, query, useRegex, firstPosition)
-        .forEach((position) => matches.push(position));
-    }
+    if (!scanTimer) scanStep(); // a running scan reaches the new rows by itself
     if (logs.length > MAX_LOGS) trimBuffer();
     scheduleRender();
   }
@@ -77,19 +75,49 @@
   /** Drops the oldest logs so memory stays bounded, keeping the view on the same lines. */
   function trimBuffer() {
     const removedRows = filtered.filter((index) => index < TRIM).length;
-    const selected = current >= 0 ? logs[filtered[matches[current]]] : null; // indices move once we splice
+    const selected = selectedLog(); // indices move once we splice
     logs.splice(0, TRIM);
     rebuild(selected);
     if (!pinned) setScrollTop(Math.max(0, viewport.scrollTop - removedRows * ROW_HEIGHT));
   }
 
+  /** The log of the current match, or the one a running rescan is still looking for. */
+  function selectedLog() {
+    return current >= 0 ? logs[filtered[matches[current]]] : keepLog;
+  }
+
   /** Recomputes the filtered list and matches, keeping the current match if it survives. */
-  function rebuild(selected) {
-    const currentLog = selected || (current >= 0 ? logs[filtered[matches[current]]] : null);
+  function rebuild(selected = selectedLog()) {
     filtered = LS.buildFilteredIndices(logs, levels);
-    matches = LS.findMatches(logs, filtered, query, useRegex) || [];
-    current = currentLog ? matches.findIndex((position) => logs[filtered[position]] === currentLog) : -1;
+    startScan(selected);
+  }
+
+  /** Throws away the matches and searches the filtered list again from the top. */
+  function startScan(selected = null) {
+    clearTimeout(scanTimer);
+    scanTimer = null;
+    matches = [];
+    scanAt = 0;
+    current = -1;
+    keepLog = selected;
     renderVersion += 1;
+    scanStep();
+  }
+
+  /** Searches for a few milliseconds, then yields so the page stays responsive. */
+  function scanStep() {
+    scanTimer = null;
+    if (!pattern) return;
+    const deadline = performance.now() + SCAN_SLICE_MS;
+    const found = LS.scanMatches(logs, filtered, pattern, scanAt, () => performance.now() > deadline);
+    scanAt = found.next;
+    found.positions.forEach((position) => {
+      if (logs[filtered[position]] === keepLog) current = matches.length;
+      matches.push(position);
+    });
+    if (scanAt < filtered.length) scanTimer = setTimeout(scanStep, 0);
+    else keepLog = null;
+    scheduleRender();
   }
 
   /** Samples the error share of the last second and redraws the sparkline. */
@@ -209,7 +237,7 @@
     $('ls-total').textContent = logs.length.toLocaleString('en-US');
     $('ls-filtered').textContent = filtered.length.toLocaleString('en-US');
     $('ls-nodes').textContent = document.querySelectorAll('.log-row').length;
-    $('ls-match-count').textContent = `${current + 1} / ${matches.length}`;
+    $('ls-match-count').textContent = `${current + 1} / ${matches.length}${scanTimer ? '…' : ''}`;
     jumpButton.hidden = pinned;
   }
 
@@ -236,13 +264,9 @@
   function runSearch() {
     clearTimeout(searchTimer);
     searchTimer = null;
-    query = searchInput.value;
-    useRegex = regexToggle.checked;
-    pattern = LS.createPattern(query, useRegex);
-    $('ls-search-error').textContent = query && !pattern ? 'Invalid regular expression.' : '';
-    current = -1;
-    matches = LS.findMatches(logs, filtered, query, useRegex) || [];
-    renderVersion += 1;
+    pattern = LS.createPattern(searchInput.value, regexToggle.checked);
+    $('ls-search-error').textContent = LS.patternProblem(searchInput.value, regexToggle.checked);
+    startScan();
     scheduleRender();
   }
 
@@ -251,6 +275,7 @@
     if (searchTimer) runSearch();
     current = LS.nextMatchIndex(current, matches.length, direction);
     if (current < 0) return;
+    keepLog = null;
     pinned = false;
     spacer.style.height = `${filtered.length * ROW_HEIGHT}px`;
     setScrollTop(matches[current] * ROW_HEIGHT - (viewport.clientHeight - ROW_HEIGHT) / 2);
@@ -270,6 +295,8 @@
     clearInterval(streamTimer);
     clearInterval(sampleTimer);
     clearTimeout(searchTimer);
+    clearTimeout(scanTimer);
+    scanTimer = null;
   }
 
   seedLogs();
@@ -315,7 +342,9 @@
   $('ls-prev').addEventListener('click', () => goToMatch(-1));
   window.addEventListener('pagehide', stopTimers);
   window.addEventListener('pageshow', (event) => {
-    if (event.persisted && !paused) startTimers();
+    if (!event.persisted) return;
+    if (!paused) startTimers();
+    scanStep(); // finish a search that leaving the page interrupted
   });
 
   startTimers();

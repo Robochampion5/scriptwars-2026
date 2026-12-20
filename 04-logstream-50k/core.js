@@ -26,9 +26,75 @@
   /** The text a log row shows after its time and level, and that search runs against. */
   const bodyText = (log) => `${log.service} ${log.message}`;
 
-  /** Builds a global case-insensitive pattern; null when empty or invalid. */
+  const MAX_PATTERN = 100;
+  const MAX_SEARCHED = 300; // characters per line: one exec cannot be interrupted, so bound its input
+  const MAX_CHOICES = MAX_SEARCHED * MAX_SEARCHED; // room for two of .* or .+
+
+  /**
+   * True when a repeated group holds a repeat or "|", or when the ways the pattern can split
+   * one line (each repeat and alternation multiplies them) are too many to try.
+   */
+  function canRunAway(source) {
+    const tokens = source
+      .replace(/\\./g, 'a') // escapes, then classes, become plain atoms
+      .replace(/\[[^\]]*\]/g, 'a')
+      .replace(/\(\?(?:[:=!]|<[=!]|<[^>]*>)/g, '(')
+      .replace(/([*+?}])\?/g, '$1') // a lazy repeat backtracks just as much
+      .match(/\{\d+(?:,\d*)?\}|[^]/g) || [];
+    const groups = []; // open groups: can each match the same text in several ways?
+    let group = { alternatives: 1, ambiguous: false };
+    let choices = 1;
+    for (let i = 0; i < tokens.length; i += 1) {
+      const [min, max] = repeatBounds(tokens[i]);
+      if (tokens[i] === '(') {
+        groups.push(group);
+        group = { alternatives: 1, ambiguous: false };
+      } else if (tokens[i] === '|') {
+        group.alternatives += 1;
+        group.ambiguous = true;
+      } else if (tokens[i] === ')') {
+        const closed = group;
+        group = groups.pop();
+        if (closed.ambiguous && repeatBounds(tokens[i + 1])[1] > 1) return true;
+        group.ambiguous = group.ambiguous || closed.ambiguous;
+        choices *= closed.alternatives;
+      } else if (max !== min) {
+        group.ambiguous = true;
+        choices *= Math.min(max - min + 1, MAX_SEARCHED);
+      }
+    }
+    return choices > MAX_CHOICES;
+  }
+
+  /** [min, max] repeat counts of a quantifier token; [1, 1] for anything else. */
+  function repeatBounds(token = '') {
+    if (token === '*') return [0, Infinity];
+    if (token === '+') return [1, Infinity];
+    if (token === '?') return [0, 1];
+    const braces = /^\{(\d+)(,(\d*))?\}$/.exec(token);
+    if (!braces) return [1, 1];
+    const min = Number(braces[1]);
+    if (!braces[2]) return [min, min];
+    return [min, braces[3] ? Number(braces[3]) : Infinity];
+  }
+
+  /** Why a query cannot be searched, as a message for the user; empty when it can. */
+  function patternProblem(query, isRegex) {
+    if (!query || !isRegex) return '';
+    if (query.length > MAX_PATTERN) return `Regex too long: ${MAX_PATTERN} characters at most.`;
+    try {
+      new RegExp(query);
+    } catch {
+      return 'Invalid regular expression.';
+    }
+    return canRunAway(query)
+      ? 'Regex rejected, it could freeze the page: do not repeat a group that contains a repeat or "|", as in (a+)+, and use fewer *, + or {n,m}.'
+      : '';
+  }
+
+  /** Builds a global case-insensitive pattern; null when empty, invalid or unsafe. */
   function createPattern(query, isRegex) {
-    if (!query) return null;
+    if (!query || patternProblem(query, isRegex)) return null;
     try {
       return new RegExp(isRegex ? query : query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
     } catch {
@@ -38,20 +104,27 @@
 
   /** Returns [start, end) pairs of every non-empty match in the text. */
   function matchRanges(text, pattern) {
-    return Array.from(text.matchAll(pattern), (m) => [m.index, m.index + m[0].length])
+    return Array.from(text.slice(0, MAX_SEARCHED).matchAll(pattern), (m) => [m.index, m.index + m[0].length])
       .filter(([start, end]) => end > start);
   }
 
-  /** Positions in the filtered list that match; null for an invalid regex. */
-  function findMatches(logs, filteredIndices, query, isRegex, from = 0) {
+  /** Scans from a position until the end or until expired() says to yield. */
+  function scanMatches(logs, filteredIndices, pattern, from, expired = () => false) {
     const positions = [];
-    if (!query) return positions;
-    const pattern = createPattern(query, isRegex);
-    if (!pattern) return null;
-    for (let position = from; position < filteredIndices.length; position += 1) {
-      if (matchRanges(bodyText(logs[filteredIndices[position]]), pattern).length) positions.push(position);
+    let next = from;
+    while (next < filteredIndices.length) {
+      if (matchRanges(bodyText(logs[filteredIndices[next]]), pattern).length) positions.push(next);
+      next += 1;
+      if (expired()) break;
     }
-    return positions;
+    return { positions, next };
+  }
+
+  /** Positions in the filtered list that match; null for an invalid or unsafe regex. */
+  function findMatches(logs, filteredIndices, query, isRegex, from = 0) {
+    if (!query) return [];
+    const pattern = createPattern(query, isRegex);
+    return pattern ? scanMatches(logs, filteredIndices, pattern, from).positions : null;
   }
 
   /** Steps through matches with wrap-around; -1 when there are none. */
@@ -61,7 +134,10 @@
     return (current + direction + count) % count;
   }
 
-  const api = { MAX_ROWS, getVisibleRange, buildFilteredIndices, bodyText, createPattern, matchRanges, findMatches, nextMatchIndex };
+  const api = {
+    MAX_ROWS, getVisibleRange, buildFilteredIndices, bodyText, patternProblem, createPattern, matchRanges,
+    scanMatches, findMatches, nextMatchIndex
+  };
   root.LS = Object.assign(root.LS || {}, api);
   if (typeof module !== 'undefined') module.exports = api;
 }(globalThis));
