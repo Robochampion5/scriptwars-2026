@@ -143,10 +143,14 @@ input:focus-visible,
 
 .gc-board {
   display: block;
+  width: 100%;
+  min-width: 840px; /* 70%: below this pins get too small to hit, so scroll instead */
+  max-width: 1200px;
+  height: auto;
   margin: 0 auto;
   background-color: #1a2038;
   background-image: radial-gradient(circle at 1px 1px, var(--gc-line) 1px, transparent 0);
-  background-size: 20px 20px;
+  background-size: calc(100% / 60) calc(100% / 36); /* one dot per grid cell at any scale */
   user-select: none;
   touch-action: none;
 }

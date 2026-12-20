@@ -394,10 +394,11 @@
     say(`Imported ${circuit.gates.size} gates and ${circuit.wires.length} wires.${dropped}`);
   }
 
-  /** Pointer position in board coordinates. */
+  /** Pointer position in board coordinates; the board is drawn scaled down on narrow windows. */
   const pointer = (event) => {
     const box = board.getBoundingClientRect();
-    return { x: event.clientX - box.left, y: event.clientY - box.top };
+    const scale = board.viewBox.baseVal.width / box.width;
+    return { x: (event.clientX - box.left) * scale, y: (event.clientY - box.top) * scale };
   };
 
   /** Starts a drag on a gate body (pins and switches keep their own click). */

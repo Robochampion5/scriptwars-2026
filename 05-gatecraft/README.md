@@ -24,7 +24,7 @@ Open `index.html` in a browser, or serve this folder with any static server.
 
 One line per official user story, in the brief's order.
 
-- [x] 1. Fixed-grid workspace in pure SVG: a 1200×720 board with a 20 px grid; gates snap to it and stay on the board.
+- [x] 1. Fixed-grid workspace in pure SVG: a 1200×720 board with a 20-unit grid; gates snap to it and stay on the board. In narrow windows the whole board scales down (to no less than 70%) instead of scrolling sideways.
 - [x] 2. Place (palette), drag (Pointer Events with pointer capture) and delete (button, or Delete/Backspace while a gate has focus) AND, OR, NOT, XOR, Toggle Input and LED Output, plus NAND, NOR and Clock Pulse.
 - [x] 3. Click an output pin, then an input pin, to draw a wire (dashed preview, Esc cancels). Click a wire to delete it. An input takes one wire, so a new one replaces the old.
 - [x] 4. HIGH is amber, glowing and thick with filled pins and a `1` on LEDs; LOW is thin grey with hollow pins and a `0`.
