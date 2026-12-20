@@ -478,9 +478,10 @@
       event.preventDefault();
       if (command === 'y' || event.shiftKey) redo();
       else undo();
-    } else if (key === 'Delete' || key === 'Backspace') {
+    } else if (onBoard && (key === 'Delete' || key === 'Backspace')) {
+      // Only from the board: a focused slider, file input or button must never lose a gate.
       event.preventDefault();
-      if (onBoard && target.classList.contains('gc-wire')) deleteWire(Number(target.dataset.id));
+      if (target.classList.contains('gc-wire')) deleteWire(Number(target.dataset.id));
       else deleteSelected();
     } else if (onBoard && ARROWS[key] && selectedId !== null) {
       event.preventDefault();
