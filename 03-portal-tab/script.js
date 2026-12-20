@@ -9,7 +9,7 @@
   const GHOST_TTL_MS = 100;
   const RADIUS = 22;
   const BALL_COLOR = '#ff6b5e';
-  const KEY_PUSH = 500;
+  const KEY_PUSH = 500, MAX_KEY_SPEED = 3000;
   const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
   /** Element with the given data-testid. */
@@ -73,7 +73,7 @@
 
   /** Another window spawned a fresh ball, so this one gives up its own. */
   function dropBall() {
-    state.ball = null;
+    state.ball = state.heldId = null;
     state.pending = null;
     drag = null;
     ghost = null;
@@ -287,8 +287,8 @@
     const arrow = ARROWS[event.key];
     if (!arrow || !state.ball || drag || event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
-    state.ball.vx += arrow[0] * KEY_PUSH;
-    state.ball.vy += arrow[1] * KEY_PUSH;
+    const push = (v, direction) => Math.max(-MAX_KEY_SPEED, Math.min(MAX_KEY_SPEED, v + direction * KEY_PUSH));
+    Object.assign(state.ball, { vx: push(state.ball.vx, arrow[0]), vy: push(state.ball.vy, arrow[1]) });
   }
 
   /** Opens the channel and starts the loop and heartbeat. */

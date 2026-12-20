@@ -62,7 +62,8 @@ body {
   padding: 14px 16px;
   border: 1px solid var(--pt-wall);
   border-radius: 8px;
-  background: var(--pt-panel);
+  background: rgb(27 37 64 / 80%);
+  pointer-events: none; /* the ball under the panel stays visible and can still be grabbed */
 }
 
 .pt-hud h1 {
@@ -92,6 +93,7 @@ body {
 }
 
 .pt-button {
+  pointer-events: auto;
   width: 100%;
   padding: 7px 10px;
   border: 0;
