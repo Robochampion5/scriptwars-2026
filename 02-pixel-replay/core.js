@@ -1,4 +1,4 @@
-// PixelReplay: pure canvas logic, no DOM access.
+// PixelReplay: pure board logic, no DOM access.
 // Strokes, undo/redo history, flood fill and validation of saved state.
 (function (root) {
   'use strict';

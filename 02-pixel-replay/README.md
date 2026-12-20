@@ -26,7 +26,7 @@ One line per official user story, in the brief's order.
 - [x] 1. Render a 16×16 interactive pixel grid using CSS Grid and Vanilla JS event delegation. *One set of pointer listeners on the grid.*
 - [x] 2. Support both click and click-and-drag painting smoothly, stopping cleanly if the pointer is released outside the grid. *Pointer capture; fast drags are joined with `lineCells`.*
 - [x] 3. Provide a color palette, custom `<input type="color">` picker, and an Eraser tool. *Pencil, Eraser and Bucket show which is active.*
-- [x] 4. Implement working Undo and Redo buttons (plus Ctrl+Z / Ctrl+Y shortcuts). *Cmd and Ctrl/Cmd+Shift+Z also work.*
+- [x] 4. Implement working Undo and Redo buttons (plus Ctrl+Z / Ctrl+Y shortcuts). *Cmd works in place of Ctrl on macOS, and Ctrl/Cmd+Shift+Z also redoes.*
 - [x] 5. Clear the Redo stack automatically whenever the user paints a new pixel after undoing. *`push` in `createHistory`.*
 - [x] 6. Record every paint action in order and implement a "Replay" button that animates the artwork from a blank grid. *`actionLog`; see Q2.*
 - [x] 7. Support at least 2 replay speeds (1x and 2x or 4x) and prevent editing while replay is active. *1x, 2x and 4x.*
