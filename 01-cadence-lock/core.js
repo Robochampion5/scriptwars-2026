@@ -53,6 +53,15 @@
     return [...timestamps.slice(0, head), ...added, ...timestamps.slice(previous.length - tail)];
   }
 
+  /** True for an edit that keeps the rhythm: one character added, or some removed, at the end. */
+  function isEndEdit(previous, next, caret, composing = false) {
+    if (caret !== next.length) return false;
+    if (next.length <= previous.length && previous.startsWith(next)) return true;
+    if (next.length === previous.length + 1 && next.startsWith(previous)) return true;
+    // A dead key or input method rewrites the character it is still composing.
+    return composing && next.slice(0, -1) === previous.slice(0, -1);
+  }
+
   /** True when a value read from storage is a usable enrollment profile. */
   function isValidProfile(profile) {
     return Boolean(profile) && profile.version === 1
@@ -62,7 +71,7 @@
   }
 
   const api = {
-    PASS_MARK, getIntervals, averageProfiles, compareIntervals, scoreGap, scoreAttempt, syncTimestamps, isValidProfile
+    PASS_MARK, getIntervals, averageProfiles, compareIntervals, scoreGap, scoreAttempt, syncTimestamps, isEndEdit, isValidProfile
   };
   root.CL = api;
   if (typeof module !== 'undefined') module.exports = api;

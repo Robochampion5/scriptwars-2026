@@ -65,16 +65,19 @@
       if (BLOCKED_INPUT.includes(event.inputType)) blockPaste(event);
     });
     ['paste', 'drop', 'contextmenu'].forEach((type) => input.addEventListener(type, blockPaste));
-    input.addEventListener('input', () => handleInput(input, state, expected));
+    input.addEventListener('input', (event) => handleInput(event, state, expected));
     return {
       /** Gaps typed so far. */
       intervals: () => CL.getIntervals(state.times),
       /** Empties the field and its timestamps. */
-      reset() {
-        input.value = '';
-        Object.assign(state, { value: '', times: [], keyTime: null });
-      }
+      reset: () => clearField(input, state)
     };
+  }
+
+  /** Empties one field and forgets its timestamps. */
+  function clearField(input, state) {
+    input.value = '';
+    Object.assign(state, { value: '', times: [], keyTime: null });
   }
 
   /** Stamps the time of a character key; held-key repeats and shortcuts are ignored. */
@@ -86,23 +89,31 @@
     else if (isCharacter && !isShortcut) state.keyTime = performance.now();
   }
 
-  /** Realigns timestamps with the text after every edit, including Backspace and clearing. */
-  function handleInput(input, state, expected) {
+  /** Keeps timestamps in step with the text; an edit anywhere but the end restarts the attempt. */
+  function handleInput(event, state, expected) {
+    const input = event.target;
     const next = input.value;
-    const times = CL.syncTimestamps(state.times, state.value, next, state.keyTime ?? performance.now());
-    if (next.length - state.value.length > 1) {
-      input.value = state.value;
+    if (!CL.isEndEdit(state.value, next, input.selectionStart, event.isComposing)) {
+      clearField(input, state);
+      warn(input, 'Edit only at the end: the attempt was reset. Type the passphrase again from the start.');
+      renderBars(expected());
       return;
     }
+    const times = CL.syncTimestamps(state.times, state.value, next, state.keyTime ?? performance.now());
     Object.assign(state, { value: next, times, keyTime: null });
     renderBars(expected(), CL.getIntervals(times), next);
+  }
+
+  /** Shows a warning next to the field it concerns. */
+  function warn(input, message) {
+    if (input === verifyInput) showResult('–', message, '');
+    else enrollMessage.textContent = message;
   }
 
   /** Cancels a paste or drop and says why. */
   function blockPaste(event) {
     event.preventDefault();
-    const target = event.target === verifyInput ? document.getElementById('cl-verdict') : enrollMessage;
-    target.textContent = 'Pasting is blocked. Type the passphrase so your rhythm can be measured.';
+    warn(event.target, 'Pasting is blocked. Type the passphrase so your rhythm can be measured.');
   }
 
   /** Saved profile gaps: what unlocking is compared against. */
@@ -156,7 +167,7 @@
     event.preventDefault();
     const passphrase = passphraseInput.value;
     const intervals = enroll.intervals();
-    const problem = enrollmentProblem(passphrase, enrollInput.value, intervals);
+    const problem = enrollmentProblem(passphrase, enrollInput.value);
     if (problem) {
       enrollMessage.textContent = problem;
     } else {
@@ -171,10 +182,9 @@
   }
 
   /** Returns why a repetition cannot count, or an empty string. */
-  function enrollmentProblem(passphrase, typed, intervals) {
+  function enrollmentProblem(passphrase, typed) {
     if (passphrase.length < 4) return 'Choose a passphrase of at least 4 characters.';
     if (typed !== passphrase) return 'That did not match the passphrase exactly, so it was not counted.';
-    if (intervals.some((ms) => ms < 0)) return 'Edits in the middle break the rhythm. Clear the box and type it straight through.';
     return '';
   }
 
