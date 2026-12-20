@@ -38,7 +38,7 @@ One line per official user story, in the brief's order.
 
 ## Virtualization
 
-The spacer is `filtered.length × 24px` tall. `getVisibleRange` (`core.js` line 9) turns `scrollTop` into a `[start, end)` range with 5 rows of overscan. `renderRows` (`script.js` line 146) moves a small pool of row nodes to those positions with `translateY` and rewrites their text. All drawing is batched into one `requestAnimationFrame`.
+The spacer is `filtered.length × 24px` tall. `getVisibleRange` (`core.js` line 9) turns `scrollTop` into a `[start, end)` range with 5 rows of overscan. `renderRows` (`script.js` line 147) moves a small pool of row nodes to those positions with `translateY` and rewrites their text. All drawing is batched into one `requestAnimationFrame`.
 
 Filtering keeps an array of indices into the log buffer and extends it as logs arrive. The buffer holds at most 100,000 logs; past that the oldest 5,000 are dropped, so memory stays bounded and "Total logs" counts what is held.
 
@@ -68,7 +68,7 @@ while (pool.length < count) pool.push(createRow());
 row.node.style.transform = `translateY(${position * ROW_HEIGHT}px)`;
 ```
 
-`createRow` (`script.js` line 161) runs only when the pool is smaller than the visible range; after that nodes are reused.
+`createRow` (`script.js` line 162) runs only when the pool is smaller than the visible range; after that nodes are reused.
 
 1. The viewport height is `600px` in CSS, not a share of the window. Zooming out changes how large a CSS pixel is, not how many 24px rows fit in 600px, so about 36 rows are ever needed.
 2. `getVisibleRange` also clamps the range, whatever height it is given: `Math.min(total, last, start + MAX_ROWS)` (`core.js` line 13).
@@ -76,12 +76,12 @@ row.node.style.transform = `translateY(${position * ROW_HEIGHT}px)`;
 
 ## Q2. How is your scroll told apart from auto-scroll? How does Next Match compute `scrollTop` with a filter on?
 
-Every scroll made by code goes through `setScrollTop` (`script.js` line 140), which remembers the resulting position in `lastTop`. `handleScroll` (line 216) ignores events that land on that position; anything else is the user. Scrolling up un-pins, and returning to the bottom pins again. Wheel-up and ArrowUp/PageUp/Home also un-pin at once (`unpin`, line 229), so a frame of new logs cannot pull the view back. While un-pinned, new rows are added below and `scrollTop` is not touched. The one exception is a buffer trim past 100,000 logs, where `trimBuffer` (line 78) shifts `scrollTop` so the same lines stay in view.
+Every scroll made by code goes through `setScrollTop` (`script.js` line 141), which remembers the resulting position in `lastTop`. `handleScroll` (line 217) ignores events that land on that position; anything else is the user. Scrolling up un-pins, and returning to the bottom pins again. Wheel-up and ArrowUp/PageUp/Home also un-pin at once (`unpin`, line 230), so a frame of new logs cannot pull the view back. While un-pinned, new rows are added below and `scrollTop` is not touched. The one exception is a buffer trim past 100,000 logs, where `trimBuffer` (line 78) shifts `scrollTop` so the same lines stay in view.
 
-Matches are stored as positions in the **filtered** list, not in the full buffer. `goToMatch` (line 249) centres the match:
+Matches are stored as positions in the **filtered** list, not in the full buffer. `goToMatch` (line 250) centres the match:
 
 ```
 scrollTop = position × 24 − (viewport.clientHeight − 24) / 2   // clientHeight is 600
 ```
 
-Changing a filter rebuilds the filtered list and the match positions together (`rebuild`, line 86).
+Changing a filter rebuilds the filtered list and the match positions together (`rebuild`, line 87).

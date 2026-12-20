@@ -15,6 +15,7 @@
   /** Small seeded PRNG (mulberry32) returning numbers in [0, 1). */
   function createRandom(seed) {
     let state = seed >>> 0;
+    /** Next number of the sequence. */
     return function random() {
       state = (state + 0x6d2b79f5) >>> 0;
       let t = Math.imul(state ^ (state >>> 15), state | 1);
@@ -29,7 +30,8 @@
     /** Returns a random item of a list. */
     const pick = (list) => list[Math.floor(random() * list.length)];
     let id = 0;
-    return function next(ts = Date.now()) {
+    /** Builds one record stamped with ts. */
+    return function next(ts) {
       const roll = random();
       const [level] = LEVELS.find(([, limit]) => roll < limit);
       const message = pick(MESSAGES[level]).replace('{n}', Math.floor(random() * 5000));

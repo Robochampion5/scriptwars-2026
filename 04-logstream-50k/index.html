@@ -20,7 +20,7 @@
     </header>
 
     <section class="ls-controls" aria-label="Stream controls">
-      <button type="button" data-testid="ls-pause" aria-pressed="false">Pause</button>
+      <button type="button" data-testid="ls-pause">Pause</button>
       <fieldset class="ls-levels">
         <legend class="ls-hidden">Levels</legend>
         <label><input type="checkbox" data-testid="ls-filter-info" value="INFO" checked> INFO</label>
@@ -39,9 +39,9 @@
     </section>
 
     <section class="ls-terminal" aria-label="Logs">
-      <div class="ls-viewport" data-testid="ls-viewport" tabindex="0">
+      <section class="ls-viewport" data-testid="ls-viewport" tabindex="0" aria-label="Log lines">
         <div class="ls-spacer" data-testid="ls-spacer"></div>
-      </div>
+      </section>
       <button type="button" class="ls-jump" data-testid="ls-jump-latest" hidden>Jump to Latest</button>
     </section>
   </main>

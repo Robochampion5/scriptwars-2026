@@ -77,14 +77,15 @@
   /** Drops the oldest logs so memory stays bounded, keeping the view on the same lines. */
   function trimBuffer() {
     const removedRows = filtered.filter((index) => index < TRIM).length;
+    const selected = current >= 0 ? logs[filtered[matches[current]]] : null; // indices move once we splice
     logs.splice(0, TRIM);
-    rebuild();
+    rebuild(selected);
     if (!pinned) setScrollTop(Math.max(0, viewport.scrollTop - removedRows * ROW_HEIGHT));
   }
 
   /** Recomputes the filtered list and matches, keeping the current match if it survives. */
-  function rebuild() {
-    const currentLog = current >= 0 ? logs[filtered[matches[current]]] : null;
+  function rebuild(selected) {
+    const currentLog = selected || (current >= 0 ? logs[filtered[matches[current]]] : null);
     filtered = LS.buildFilteredIndices(logs, levels);
     matches = LS.findMatches(logs, filtered, query, useRegex) || [];
     current = currentLog ? matches.findIndex((position) => logs[filtered[position]] === currentLog) : -1;
@@ -130,7 +131,7 @@
     frame = 0;
     if (pinned && viewport.scrollTop < lastTop - 1 && lastTop <= spacer.offsetHeight - viewport.clientHeight) pinned = false;
     spacer.style.height = `${filtered.length * ROW_HEIGHT}px`;
-    if (pinned) setScrollTop(spacer.offsetHeight - viewport.clientHeight);
+    if (pinned) setScrollTop(filtered.length * ROW_HEIGHT - viewport.clientHeight);
     else lastTop = viewport.scrollTop;
     renderRows();
     renderStats();
@@ -283,7 +284,6 @@
     if (paused) clearInterval(streamTimer);
     else streamTimer = setInterval(streamTick, TICK_MS);
     pauseButton.textContent = paused ? 'Resume' : 'Pause';
-    pauseButton.setAttribute('aria-pressed', String(paused));
   });
   jumpButton.addEventListener('click', () => {
     pinned = true;
